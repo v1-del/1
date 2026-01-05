@@ -1,0 +1,74 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Job {
+  id          String   @id @default(cuid())
+  source      String
+  sourceUrl   String
+
+  title       String
+  company     String
+  location    String?
+  jobType     String?
+  category    String?
+  seniority   String?
+  salary      String?
+
+  description String
+  tags        Json?
+
+  status      String   @default("approved") // approved | pending | rejected
+  ai          Json?
+  embedding   Json?
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  reports     Report[]
+
+  @@unique([source, sourceUrl])
+  @@index([status])
+  @@index([company])
+  @@index([category])
+  @@index([createdAt])
+}
+
+model Profile {
+  id          String   @id @default(cuid())
+  name        String?
+  languages   String?
+  skills      String?
+  goals       String?
+  embedding   Json?
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Submission {
+  id        String   @id @default(cuid())
+  payload   Json
+  status    String   @default("pending") // pending | approved | rejected
+  ai        Json?
+  createdAt DateTime @default(now())
+}
+
+model Report {
+  id        String   @id @default(cuid())
+  jobId     String
+  reason    String
+  details   String?
+  status    String   @default("open") // open | resolved
+  createdAt DateTime @default(now())
+
+  job Job @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+  @@index([createdAt])
+}
